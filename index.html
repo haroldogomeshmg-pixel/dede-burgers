@@ -46,7 +46,7 @@
     h2.categoria {
       font-size: 1.15rem;
       color: var(--accent);
-      margin: 20px 0 10px;
+      margin: 22px 0 10px;
       padding-bottom: 6px;
       border-bottom: 1px solid var(--border);
       text-transform: uppercase;
@@ -79,17 +79,57 @@
     }
     .controles button.mais { background: var(--accent); color: #111; border: none; }
     .qtd { min-width: 22px; text-align: center; font-weight: 700; }
-    .obs-box { margin-top: 18px; }
-    .obs-box label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 6px; }
-    .obs-box input {
+    .bloco-form {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+    .bloco-form label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .bloco-form input,
+    .bloco-form select {
       width: 100%;
       padding: 10px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--card);
+      background: #141416;
       color: var(--text);
       font-size: 0.95rem;
+      margin-bottom: 10px;
     }
+    .bloco-form input:last-child,
+    .bloco-form select:last-child { margin-bottom: 0; }
+    .opcoes-linha {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .opcao-pill {
+      flex: 1;
+      min-width: 130px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #141416;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .opcao-pill.ativa {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--accent);
+    }
+    .oculto { display: none; }
     .barra-pedido {
       position: fixed;
       bottom: 0;
@@ -176,14 +216,37 @@
     ];
 
     const carrinho = {};
+    let tipoEntrega = "Entrega";
+    let clienteNome = "";
+    let enderecoEntrega = "";
+    let formaPagamento = "Pix";
+    let trocoPara = "";
+    let obsTexto = "";
+
     const appEl = document.getElementById("app");
     const totalEl = document.getElementById("total");
     const btnZap = document.getElementById("enviarZap");
 
     const fmt = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
+    function capturarCampos() {
+      const elCliente = document.getElementById("clienteNome");
+      const elEnd = document.getElementById("enderecoEntrega");
+      const elPag = document.getElementById("formaPagamento");
+      const elTroco = document.getElementById("trocoPara");
+      const elObs = document.getElementById("obs");
+
+      if (elCliente) clienteNome = elCliente.value;
+      if (elEnd) enderecoEntrega = elEnd.value;
+      if (elPag) formaPagamento = elPag.value;
+      if (elTroco) trocoPara = elTroco.value;
+      if (elObs) obsTexto = elObs.value;
+    }
+
     function render() {
+      capturarCampos();
       appEl.innerHTML = "";
+
       for (const grupo of CARDAPIO) {
         const h2 = document.createElement("h2");
         h2.className = "categoria";
@@ -209,13 +272,44 @@
         }
       }
 
-      const obsBox = document.createElement("div");
-      obsBox.className = "obs-box";
-      obsBox.innerHTML = `
-        <label for="obs">Observações do pedido</label>
-        <input id="obs" type="text" placeholder="Ex.: sem cebola, troco..." />
+      const h2Dados = document.createElement("h2");
+      h2Dados.className = "categoria";
+      h2Dados.textContent = "Dados do Pedido";
+      appEl.appendChild(h2Dados);
+
+      const formBox = document.createElement("div");
+      formBox.className = "bloco-form";
+      formBox.innerHTML = `
+        <label for="clienteNome">Cliente</label>
+        <input id="clienteNome" type="text" placeholder="Seu nome" value="${clienteNome.replace(/"/g, "&quot;")}" />
+
+        <label>Entrega ou Retirada</label>
+        <div class="opcoes-linha">
+          <button type="button" class="opcao-pill ${tipoEntrega === "Entrega" ? "ativa" : ""}" onclick="setEntrega('Entrega')">Entrega</button>
+          <button type="button" class="opcao-pill ${tipoEntrega === "Retirada" ? "ativa" : ""}" onclick="setEntrega('Retirada')">Retirada</button>
+        </div>
+
+        <div id="campoEndereco" class="${tipoEntrega === "Entrega" ? "" : "oculto"}">
+          <label for="enderecoEntrega">Endereço de entrega</label>
+          <input id="enderecoEntrega" type="text" placeholder="Rua, número, bairro..." value="${enderecoEntrega.replace(/"/g, "&quot;")}" />
+        </div>
+
+        <label for="formaPagamento">Forma de pagamento</label>
+        <select id="formaPagamento" onchange="setPagamento(this.value)">
+          <option value="Pix" ${formaPagamento === "Pix" ? "selected" : ""}>Pix</option>
+          <option value="Dinheiro" ${formaPagamento === "Dinheiro" ? "selected" : ""}>Dinheiro</option>
+          <option value="Cartão" ${formaPagamento === "Cartão" ? "selected" : ""}>Cartão</option>
+        </select>
+
+        <div id="campoTroco" class="${formaPagamento === "Dinheiro" ? "" : "oculto"}">
+          <label for="trocoPara">Troco para quanto?</label>
+          <input id="trocoPara" type="text" placeholder="Ex.: R$ 50,00 ou não precisa" value="${trocoPara.replace(/"/g, "&quot;")}" />
+        </div>
+
+        <label for="obs">Observações</label>
+        <input id="obs" type="text" placeholder="Ex.: sem cebola, ponto da carne..." value="${obsTexto.replace(/"/g, "&quot;")}" />
       `;
-      appEl.appendChild(obsBox);
+      appEl.appendChild(formBox);
 
       atualizarTotal();
     }
@@ -225,6 +319,16 @@
       const novo = Math.max(0, atual + delta);
       if (novo === 0) delete carrinho[id];
       else carrinho[id] = novo;
+      render();
+    };
+
+    window.setEntrega = function (modo) {
+      tipoEntrega = modo;
+      render();
+    };
+
+    window.setPagamento = function (metodo) {
+      formaPagamento = metodo;
       render();
     };
 
@@ -245,8 +349,10 @@
     }
 
     btnZap.addEventListener("click", () => {
+      capturarCampos();
       const linhas = [];
       let total = 0;
+
       for (const grupo of CARDAPIO) {
         for (const item of grupo.itens) {
           const qtd = carrinho[item.id] || 0;
@@ -258,9 +364,21 @@
         }
       }
       if (!linhas.length) return;
-      const obs = (document.getElementById("obs")?.value || "").trim();
-      let msg = `Olá *Dedé Burgers*! Gostaria de fazer o pedido:\n\n${linhas.join("\n")}\n\n*Total: ${fmt(total)}*`;
-      if (obs) msg += `\n*Obs:* ${obs}`;
+
+      let msg = `Olá *Dedé Burgers*! Pedido:\n\n${linhas.join("\n")}\n\n*Total: ${fmt(total)}*`;
+      if (clienteNome.trim()) msg += `\n*Cliente:* ${clienteNome.trim()}`;
+      msg += `\n*Modalidade:* ${tipoEntrega}`;
+      if (tipoEntrega === "Entrega" && enderecoEntrega.trim()) {
+        msg += `\n*Endereço:* ${enderecoEntrega.trim()}`;
+      }
+      msg += `\n*Pagamento:* ${formaPagamento}`;
+      if (formaPagamento === "Dinheiro" && trocoPara.trim()) {
+        msg += ` (Troco para: ${trocoPara.trim()})`;
+      }
+      if (obsTexto.trim()) {
+        msg += `\n*Obs:* ${obsTexto.trim()}`;
+      }
+
       const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(msg)}`;
       window.open(url, "_blank");
     });
