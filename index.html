@@ -11,7 +11,6 @@
       --bg: #111111;
       --card: #1c1c1e;
       --accent: #f59e0b;
-      --accent-dark: #b45309;
       --text: #f9fafb;
       --muted: #a1a1aa;
       --border: #2c2c2e;
@@ -213,8 +212,8 @@
       const obsBox = document.createElement("div");
       obsBox.className = "obs-box";
       obsBox.innerHTML = `
-        <label for="obs">Observações do pedido (ex.: sem cebola, ponto da carne, troco)</label>
-        <input id="obs" type="text" placeholder="Digite aqui se tiver alguma observação..." />
+        <label for="obs">Observações do pedido</label>
+        <input id="obs" type="text" placeholder="Ex.: sem cebola, troco..." />
       `;
       appEl.appendChild(obsBox);
 
