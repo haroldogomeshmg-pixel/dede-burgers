@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0d0d0d">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="data:,">
+  <title>Dedé Burgers - Cardápio Digital</title>
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --card: #1a1a1a;
+      --orange: #ff6a00;
+      --orange-dark: #cc5500;
+      --text: #f5f5f5;
+      --muted: #aaaaaa;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 110px; }
+    header {
+      background: linear-gradient(135deg, #1a1a1a, #000);
+      border-bottom: 2px solid var(--orange);
+      padding: 18px 16px;
+      text-align: center;
+    }
+    header h1 { margin: 0; color: var(--orange); font-size: 1.6rem; letter-spacing: 1px; }
+    header p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .promo-banner {
+      background: var(--orange);
+      color: #000;
+      font-weight: 800;
+      text-align: center;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+    .container { max-width: 600px; margin: 0 auto; padding: 14px; }
+    h2 {
+      color: var(--orange);
+      font-size: 1.1rem;
+      border-left: 4px solid var(--orange);
+      padding-left: 8px;
+      margin: 20px 0 12px;
+    }
+    .item {
+      background: var(--card);
+      border: 1px solid #2b2b2b;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .item-info h3 { margin: 0 0 4px; font-size: 1rem; }
+    .item-info p { margin: 0 0 6px; font-size: 0.82rem; color: var(--muted); }
+    .price { color: var(--orange); font-weight: 700; font-size: 0.98rem; }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .btn-qty {
+      background: #2a2a2a;
+      color: var(--text);
+      border: 1px solid var(--orange);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-qty:active { background: var(--orange); color: #000; }
+    .qty { min-width: 20px; text-align: center; font-weight: bold; }
+    .form-box {
+      background: var(--card);
+      border: 1px solid #2b2b2b;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 18px;
+    }
+    .form-box label { display: block; font-size: 0.85rem; margin-bottom: 4px; color: var(--muted); }
+    .form-box input, .form-box select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: #111;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .info-box {
+      display: none;
+      background: #121212;
+      border: 1px solid var(--orange);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .info-box p { margin: 0 0 8px; font-size: 0.86rem; color: var(--text); }
+    .info-box small { display: block; color: var(--muted); font-size: 0.78rem; margin-bottom: 8px; }
+    .pix-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #1a1a1a;
+      border: 1px solid #2b2b2b;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .pix-key { font-weight: 700; color: var(--orange); font-size: 0.95rem; }
+    .btn-copy {
+      background: var(--orange);
+      color: #000;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .footer-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #141414;
+      border-top: 2px solid var(--orange);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .total-box small { display: block; color: var(--muted); font-size: 0.78rem; }
+    .total-box strong { color: var(--orange); font-size: 1.2rem; }
+    .btn-send {
+      background: var(--orange);
+      color: #000;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn-send:hover { background: var(--orange-dark); color: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>DEDÉ BURGERS</h1>
+    <p>Artesanais & Tradicionais • Pedido direto no WhatsApp</p>
+  </header>
+  <div class="promo-banner">
+    🔥 PROMO ARTESANAIS: 1 = 10% OFF | 2 = 20% OFF | 3+ = 30% OFF
+  </div>
+  <div class="container">
+    <h2>🍔 Lanches Artesanais</h2>
+    <div id="lista-artesanais"></div>
+
+    <h2>🌭 Tradicionais</h2>
+    <div id="lista-tradicionais"></div>
+
+    <h2>🥤 Bebidas</h2>
+    <div id="lista-bebidas"></div>
+
+    <div class="form-box">
+      <label for="cliente-nome">Seu Nome *</label>
+      <input type="text" id="cliente-nome" placeholder="Ex.: Haroldo" maxlength="50" required>
+
+      <label for="cliente-endereco">Endereço ou Retirada</label>
+      <input type="text" id="cliente-endereco" placeholder="Rua, número e bairro (ou Retirar no balcão)" maxlength="100">
+
+      <label for="cliente-pagamento">Forma de Pagamento</label>
+      <select id="cliente-pagamento" onchange="atualizarPagamentoUI()">
+        <option value="PIX">PIX</option>
+        <option value="Débito">Débito</option>
+        <option value="Crédito">Crédito</option>
+        <option value="Dinheiro">Dinheiro</option>
+      </select>
+
+      <div id="box-pix" class="info-box">
+        <p><strong>Chave PIX (Celular):</strong></p>
+        <div class="pix-row">
+          <span class="pix-key" id="texto-chave-pix">41 99929 7349</span>
+          <button type="button" class="btn-copy" onclick="copiarPix()">Copiar chave</button>
+        </div>
+        <small>Envie o comprovante no WhatsApp para confirmação antes do preparo.</small>
+      </div>
+
+      <div id="box-troco" class="info-box">
+        <label for="cliente-troco">Precisa de troco para quanto? (Opcional)</label>
+        <input type="text" id="cliente-troco" placeholder="Ex.: R$ 50,00 ou não precisa" maxlength="40">
+      </div>
+
+      <label for="cliente-obs">Observações (sem cebola, etc.)</label>
+      <input type="text" id="cliente-obs" placeholder="Opcional" maxlength="100">
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <div class="total-box">
+      <small id="resumo-itens">0 itens selecionados</small>
+      <strong id="valor-total">R$ 0,00</strong>
+    </div>
+    <button class="btn-send" onclick="enviarWhatsApp()">Enviar Pedido 📲</button>
+  </div>
+
+  <script>
+    const TELEFONE_LOJA = "5541999297349";
+    const CHAVE_PIX_EXIBICAO = "41 99929 7349";
+    const CHAVE_PIX_LIMPA = "41999297349";
+
+    const cardapio = [
+      { id: 1, cat: "artesanais", nome: "Dedé Burguer Artesanal", desc: "Pão brioche, hambúrguer artesanal 160g, cheddar, bacon e molho especial", preco: 28.00 },
+      { id: 2, cat: "artesanais", nome: "Dedé Duplo Smash", desc: "Dois smash burgers 100g, queijo prato duplo, cebola caramelizada", preco: 32.00 },
+      { id: 3, cat: "tradicionais", nome: "X-Salada Clássico", desc: "Hambúrguer, queijo, presunto, alface, tomate e maionese", preco: 16.00 },
+      { id: 4, cat: "tradicionais", nome: "X-Bacon", desc: "Hambúrguer, queijo, bacon crocante, alface e tomate", preco: 20.00 },
+      { id: 5, cat: "bebidas", nome: "Coca-Cola 2L", desc: "Garrafa 2 litros gelada", preco: 14.00 },
+      { id: 6, cat: "bebidas", nome: "Refrigerante Lata 350ml", desc: "Coca-Cola, Guaraná ou Fanta", preco: 6.00 }
+    ];
+
+    const carrinho = {};
+
+    function formatarMoeda(valor) {
+      return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function atualizarPagamentoUI() {
+      const pag = document.getElementById("cliente-pagamento").value;
+      document.getElementById("box-pix").style.display = pag === "PIX" ? "block" : "none";
+      document.getElementById("box-troco").style.display = pag === "Dinheiro" ? "block" : "none";
+    }
+
+    function copiarPix() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(CHAVE_PIX_LIMPA)
+          .then(() => alert("Chave PIX copiada: " + CHAVE_PIX_EXIBICAO))
+          .catch(() => alert("Chave PIX: " + CHAVE_PIX_EXIBICAO));
+      } else {
+        alert("Chave PIX: " + CHAVE_PIX_EXIBICAO);
+      }
+    }
+
+    function renderizarCardapio() {
+      ["artesanais", "tradicionais", "bebidas"].forEach(cat => {
+        const container = document.getElementById("lista-" + cat);
+        container.textContent = "";
+        cardapio.filter(i => i.cat === cat).forEach(item => {
+          const div = document.createElement("div");
+          div.className = "item";
+
+          const info = document.createElement("div");
+          info.className = "item-info";
+
+          const h3 = document.createElement("h3");
+          h3.textContent = item.nome;
+          const p = document.createElement("p");
+          p.textContent = item.desc;
+          const spanPrice = document.createElement("span");
+          spanPrice.className = "price";
+          spanPrice.textContent = formatarMoeda(item.preco);
+
+          info.append(h3, p, spanPrice);
+
+          const controls = document.createElement("div");
+          controls.className = "controls";
+
+          const btnMenos = document.createElement("button");
+          btnMenos.className = "btn-qty";
+          btnMenos.textContent = "-";
+          btnMenos.onclick = () => alterarQtd(item.id, -1);
+
+          const spanQtd = document.createElement("span");
+          spanQtd.className = "qty";
+          spanQtd.id = "qtd-" + item.id;
+          spanQtd.textContent = carrinho[item.id] || 0;
+
+          const btnMais = document.createElement("button");
+          btnMais.className = "btn-qty";
+          btnMais.textContent = "+";
+          btnMais.onclick = () => alterarQtd(item.id, 1);
+
+          controls.append(btnMenos, spanQtd, btnMais);
+          div.append(info, controls);
+          container.appendChild(div);
+        });
+      });
+    }
+
+    function alterarQtd(id, delta) {
+      const atual = carrinho[id] || 0;
+      const novo = Math.max(0, atual + delta);
+      if (novo === 0) delete carrinho[id];
+      else carrinho[id] = novo;
+      document.getElementById("qtd-" + id).textContent = novo;
+      atualizarResumo();
+    }
+
+    function calcularTotais() {
+      let subtotal = 0;
+      let totalItens = 0;
+      let qtdArtesanais = 0;
+      let subtotalArtesanais = 0;
+
+      cardapio.forEach(item => {
+        const qtd = carrinho[item.id] || 0;
+        if (qtd > 0) {
+          totalItens += qtd;
+          subtotal += item.preco * qtd;
+          if (item.cat === "artesanais") {
+            qtdArtesanais += qtd;
+            subtotalArtesanais += item.preco * qtd;
+          }
+        }
+      });
+
+      let percDesconto = 0;
+      if (qtdArtesanais === 1) percDesconto = 0.10;
+      else if (qtdArtesanais === 2) percDesconto = 0.20;
+      else if (qtdArtesanais >= 3) percDesconto = 0.30;
+
+      const desconto = subtotalArtesanais * percDesconto;
+      const totalFinal = subtotal - desconto;
+      return { totalItens, subtotal, desconto, percDesconto, totalFinal };
+    }
+
+    function atualizarResumo() {
+      const { totalItens, desconto, totalFinal } = calcularTotais();
+      document.getElementById("resumo-itens").textContent =
+        totalItens + (totalItens === 1 ? " item" : " itens") +
+        (desconto > 0 ? " (Promo aplicada!)" : "");
+      document.getElementById("valor-total").textContent = formatarMoeda(totalFinal);
+    }
+
+    function enviarWhatsApp() {
+      const { totalItens, desconto, percDesconto, totalFinal } = calcularTotais();
+      if (totalItens === 0) {
+        alert("Selecione pelo menos um item do cardápio.");
+        return;
+      }
+
+      const inputNome = document.getElementById("cliente-nome");
+      const nome = inputNome.value.trim();
+      if (!nome) {
+        alert("Por favor, digite o seu nome para enviar o pedido.");
+        inputNome.focus();
+        return;
+      }
+
+      const endereco = document.getElementById("cliente-endereco").value.trim() || "Não informado";
+      const pagamento = document.getElementById("cliente-pagamento").value;
+      const troco = document.getElementById("cliente-troco").value.trim();
+      const obs = document.getElementById("cliente-obs").value.trim();
+
+      let linhas = ["*NOVO PEDIDO - DEDÉ BURGERS*", ""];
+      cardapio.forEach(item => {
+        const qtd = carrinho[item.id] || 0;
+        if (qtd > 0) {
+          linhas.push(`• ${qtd}x ${item.nome} (${formatarMoeda(item.preco * qtd)})`);
+        }
+      });
+
+      linhas.push("");
+      if (desconto > 0) {
+        linhas.push(`*Promo Artesanais (${percDesconto * 100}% OFF):* -${formatarMoeda(desconto)}`);
+      }
+      linhas.push(`*Total estimado:* ${formatarMoeda(totalFinal)}`);
+      linhas.push(`*Cliente:* ${nome}`);
+      linhas.push(`*Entrega/Retirada:* ${endereco}`);
+      linhas.push(`*Pagamento:* ${pagamento}`);
+      if (pagamento === "PIX") {
+        linhas.push(`*Chave PIX:* ${CHAVE_PIX_EXIBICAO} (aguardando comprovante)`);
+      }
+      if (pagamento === "Dinheiro" && troco) {
+        linhas.push(`*Troco para:* ${troco}`);
+      }
+      if (obs) linhas.push(`*Obs:* ${obs}`);
+      linhas.push("", "_Pedido sujeito à conferência da loja e do pagamento._");
+
+      const texto = encodeURIComponent(linhas.join("\n"));
+      window.open(`https://wa.me/${TELEFONE_LOJA}?text=${texto}`, "_blank");
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    atualizarPagamentoUI();
+    renderizarCardapio();
+  </script>
+</body>
+</html>
