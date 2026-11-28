@@ -58,6 +58,8 @@
       border-radius: 10px;
       padding: 12px 14px;
       margin-bottom: 10px;
+    }
+    .item-topo {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -79,6 +81,26 @@
     }
     .controles button.mais { background: var(--accent); color: #111; border: none; }
     .qtd { min-width: 22px; text-align: center; font-weight: 700; }
+    .adicional-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .adicional-box label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .adicional-box input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #141416;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
     .bloco-form {
       background: var(--card);
       border: 1px solid var(--border);
@@ -184,6 +206,7 @@
     const CARDAPIO = [
       {
         categoria: "Lanches Tradicionais",
+        permiteAdicional: true,
         itens: [
           { id: "x-salada", nome: "X Salada", preco: 14.00 },
           { id: "x-burguer", nome: "X Burguer", preco: 12.00 },
@@ -194,6 +217,7 @@
       },
       {
         categoria: "Lanches Artesanais",
+        permiteAdicional: true,
         itens: [
           { id: "dede-salada", nome: "Dedé Salada", preco: 18.00 },
           { id: "dede-simples", nome: "Dedé Simples", preco: 15.00 },
@@ -205,7 +229,15 @@
         ]
       },
       {
+        categoria: "Hot Dog",
+        permiteAdicional: true,
+        itens: [
+          { id: "hot-dog-tradicional", nome: "Hot Dog Tradicional", preco: 18.00 }
+        ]
+      },
+      {
         categoria: "Bebidas",
+        permiteAdicional: false,
         itens: [
           { id: "coca-2l", nome: "Coca cola 2l", preco: 18.00 },
           { id: "cini-2l", nome: "Cini sabores 2l", preco: 9.00 },
@@ -216,6 +248,7 @@
     ];
 
     const carrinho = {};
+    const adicionais = {};
     let tipoEntrega = "Entrega";
     let clienteNome = "";
     let enderecoEntrega = "";
@@ -228,8 +261,17 @@
     const btnZap = document.getElementById("enviarZap");
 
     const fmt = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const esc = (s) => (s || "").replace(/"/g, "&quot;");
 
     function capturarCampos() {
+      for (const grupo of CARDAPIO) {
+        if (!grupo.permiteAdicional) continue;
+        for (const item of grupo.itens) {
+          const elAdc = document.getElementById(`adc-${item.id}`);
+          if (elAdc) adicionais[item.id] = elAdc.value;
+        }
+      }
+
       const elCliente = document.getElementById("clienteNome");
       const elEnd = document.getElementById("enderecoEntrega");
       const elPag = document.getElementById("formaPagamento");
@@ -255,18 +297,32 @@
 
         for (const item of grupo.itens) {
           const qtd = carrinho[item.id] || 0;
+          const adcVal = adicionais[item.id] || "";
           const row = document.createElement("div");
           row.className = "item";
+
+          const blocoAdicional = grupo.permiteAdicional
+            ? `
+              <div class="adicional-box">
+                <label for="adc-${item.id}">Adicional</label>
+                <input id="adc-${item.id}" type="text" placeholder="Ex.: bacon, cheddar, ovo, calabresa..." value="${esc(adcVal)}" />
+              </div>
+            `
+            : "";
+
           row.innerHTML = `
-            <div>
-              <div class="item-nome">${item.nome}</div>
-              <div class="item-preco">${fmt(item.preco)}</div>
+            <div class="item-topo">
+              <div>
+                <div class="item-nome">${item.nome}</div>
+                <div class="item-preco">${fmt(item.preco)}</div>
+              </div>
+              <div class="controles">
+                <button type="button" onclick="alterarQtd('${item.id}', -1)">-</button>
+                <span class="qtd">${qtd}</span>
+                <button type="button" class="mais" onclick="alterarQtd('${item.id}', 1)">+</button>
+              </div>
             </div>
-            <div class="controles">
-              <button type="button" onclick="alterarQtd('${item.id}', -1)">-</button>
-              <span class="qtd">${qtd}</span>
-              <button type="button" class="mais" onclick="alterarQtd('${item.id}', 1)">+</button>
-            </div>
+            ${blocoAdicional}
           `;
           appEl.appendChild(row);
         }
@@ -281,7 +337,7 @@
       formBox.className = "bloco-form";
       formBox.innerHTML = `
         <label for="clienteNome">Cliente</label>
-        <input id="clienteNome" type="text" placeholder="Seu nome" value="${clienteNome.replace(/"/g, "&quot;")}" />
+        <input id="clienteNome" type="text" placeholder="Seu nome" value="${esc(clienteNome)}" />
 
         <label>Entrega ou Retirada</label>
         <div class="opcoes-linha">
@@ -291,7 +347,7 @@
 
         <div id="campoEndereco" class="${tipoEntrega === "Entrega" ? "" : "oculto"}">
           <label for="enderecoEntrega">Endereço de entrega</label>
-          <input id="enderecoEntrega" type="text" placeholder="Rua, número, bairro..." value="${enderecoEntrega.replace(/"/g, "&quot;")}" />
+          <input id="enderecoEntrega" type="text" placeholder="Rua, número, bairro..." value="${esc(enderecoEntrega)}" />
         </div>
 
         <label for="formaPagamento">Forma de pagamento</label>
@@ -303,11 +359,11 @@
 
         <div id="campoTroco" class="${formaPagamento === "Dinheiro" ? "" : "oculto"}">
           <label for="trocoPara">Troco para quanto?</label>
-          <input id="trocoPara" type="text" placeholder="Ex.: R$ 50,00 ou não precisa" value="${trocoPara.replace(/"/g, "&quot;")}" />
+          <input id="trocoPara" type="text" placeholder="Ex.: R$ 50,00 ou não precisa" value="${esc(trocoPara)}" />
         </div>
 
         <label for="obs">Observações</label>
-        <input id="obs" type="text" placeholder="Ex.: sem cebola, ponto da carne..." value="${obsTexto.replace(/"/g, "&quot;")}" />
+        <input id="obs" type="text" placeholder="Ex.: sem cebola, ponto da carne..." value="${esc(obsTexto)}" />
       `;
       appEl.appendChild(formBox);
 
@@ -359,7 +415,12 @@
           if (qtd > 0) {
             const sub = qtd * item.preco;
             total += sub;
-            linhas.push(`• ${qtd}x ${item.nome} (${fmt(sub)})`);
+            let linha = `• ${qtd}x ${item.nome} (${fmt(sub)})`;
+            const adc = (adicionais[item.id] || "").trim();
+            if (grupo.permiteAdicional && adc) {
+              linha += `\n   Adicional: ${adc}`;
+            }
+            linhas.push(linha);
           }
         }
       }
