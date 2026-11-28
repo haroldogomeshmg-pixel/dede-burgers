@@ -1,397 +1,276 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0d0d0d">
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="data:,">
-  <title>Dedé Burgers - Cardápio Digital</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dedé Burgers — Cardápio</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#121212" />
   <style>
     :root {
-      --bg: #0d0d0d;
-      --card: #1a1a1a;
-      --orange: #ff6a00;
-      --orange-dark: #cc5500;
-      --text: #f5f5f5;
-      --muted: #aaaaaa;
+      --bg: #111111;
+      --card: #1c1c1e;
+      --accent: #f59e0b;
+      --accent-dark: #b45309;
+      --text: #f9fafb;
+      --muted: #a1a1aa;
+      --border: #2c2c2e;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 110px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 105px;
+    }
     header {
-      background: linear-gradient(135deg, #1a1a1a, #000);
-      border-bottom: 2px solid var(--orange);
+      background: #18181b;
+      border-bottom: 1px solid var(--border);
       padding: 18px 16px;
       text-align: center;
     }
-    header h1 { margin: 0; color: var(--orange); font-size: 1.6rem; letter-spacing: 1px; }
-    header p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
-    .promo-banner {
-      background: var(--orange);
-      color: #000;
-      font-weight: 800;
+    header h1 { font-size: 1.6rem; color: var(--accent); letter-spacing: 0.5px; }
+    header p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .info-bar {
+      background: #161618;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
       text-align: center;
-      padding: 10px 12px;
-      font-size: 0.88rem;
     }
-    .container { max-width: 600px; margin: 0 auto; padding: 14px; }
-    h2 {
-      color: var(--orange);
-      font-size: 1.1rem;
-      border-left: 4px solid var(--orange);
-      padding-left: 8px;
-      margin: 20px 0 12px;
+    main { max-width: 720px; margin: 0 auto; padding: 16px; }
+    h2.categoria {
+      font-size: 1.15rem;
+      color: var(--accent);
+      margin: 20px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
     .item {
       background: var(--card);
-      border: 1px solid #2b2b2b;
+      border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
+      padding: 12px 14px;
       margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
-    .item-info h3 { margin: 0 0 4px; font-size: 1rem; }
-    .item-info p { margin: 0 0 6px; font-size: 0.82rem; color: var(--muted); }
-    .price { color: var(--orange); font-weight: 700; font-size: 0.98rem; }
-    .controls { display: flex; align-items: center; gap: 8px; }
-    .btn-qty {
-      background: #2a2a2a;
-      color: var(--text);
-      border: 1px solid var(--orange);
-      width: 32px;
-      height: 32px;
+    .item-nome { font-weight: 600; font-size: 1rem; }
+    .item-preco { color: var(--accent); font-weight: 700; margin-top: 3px; font-size: 0.95rem; }
+    .controles { display: flex; align-items: center; gap: 8px; }
+    .controles button {
+      width: 34px;
+      height: 34px;
       border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #27272a;
+      color: var(--text);
       font-size: 1.1rem;
       font-weight: bold;
       cursor: pointer;
     }
-    .btn-qty:active { background: var(--orange); color: #000; }
-    .qty { min-width: 20px; text-align: center; font-weight: bold; }
-    .form-box {
-      background: var(--card);
-      border: 1px solid #2b2b2b;
-      border-radius: 10px;
-      padding: 14px;
-      margin-top: 18px;
-    }
-    .form-box label { display: block; font-size: 0.85rem; margin-bottom: 4px; color: var(--muted); }
-    .form-box input, .form-box select {
+    .controles button.mais { background: var(--accent); color: #111; border: none; }
+    .qtd { min-width: 22px; text-align: center; font-weight: 700; }
+    .obs-box { margin-top: 18px; }
+    .obs-box label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 6px; }
+    .obs-box input {
       width: 100%;
-      padding: 10px;
-      margin-bottom: 12px;
+      padding: 10px 12px;
       border-radius: 8px;
-      border: 1px solid #333;
-      background: #111;
+      border: 1px solid var(--border);
+      background: var(--card);
       color: var(--text);
       font-size: 0.95rem;
     }
-    .info-box {
-      display: none;
-      background: #121212;
-      border: 1px solid var(--orange);
-      border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .info-box p { margin: 0 0 8px; font-size: 0.86rem; color: var(--text); }
-    .info-box small { display: block; color: var(--muted); font-size: 0.78rem; margin-bottom: 8px; }
-    .pix-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: #1a1a1a;
-      border: 1px solid #2b2b2b;
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
-    .pix-key { font-weight: 700; color: var(--orange); font-size: 0.95rem; }
-    .btn-copy {
-      background: var(--orange);
-      color: #000;
-      border: none;
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .footer-bar {
+    .barra-pedido {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: #141414;
-      border-top: 2px solid var(--orange);
+      background: #18181b;
+      border-top: 1px solid var(--border);
       padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      max-width: 600px;
-      margin: 0 auto;
+      gap: 12px;
     }
-    .total-box small { display: block; color: var(--muted); font-size: 0.78rem; }
-    .total-box strong { color: var(--orange); font-size: 1.2rem; }
-    .btn-send {
-      background: var(--orange);
-      color: #000;
+    .total-txt { font-size: 0.95rem; }
+    .total-txt strong { color: var(--accent); font-size: 1.15rem; display: block; }
+    .btn-zap {
+      background: #16a34a;
+      color: #fff;
       border: none;
-      padding: 12px 18px;
       border-radius: 10px;
-      font-weight: 800;
+      padding: 12px 18px;
+      font-weight: 700;
       font-size: 0.95rem;
       cursor: pointer;
     }
-    .btn-send:hover { background: var(--orange-dark); color: #fff; }
+    .btn-zap:disabled { opacity: 0.45; cursor: not-allowed; }
   </style>
 </head>
 <body>
   <header>
-    <h1>DEDÉ BURGERS</h1>
-    <p>Artesanais & Tradicionais • Pedido direto no WhatsApp</p>
+    <h1>Dedé Burgers</h1>
+    <p>Aqui o lanche é sério! • Burgers de verdade</p>
   </header>
-  <div class="promo-banner">
-    🔥 PROMO ARTESANAIS: 1 = 10% OFF | 2 = 20% OFF | 3+ = 30% OFF
-  </div>
-  <div class="container">
-    <h2>🍔 Lanches Artesanais</h2>
-    <div id="lista-artesanais"></div>
-
-    <h2>🌭 Tradicionais</h2>
-    <div id="lista-tradicionais"></div>
-
-    <h2>🥤 Bebidas</h2>
-    <div id="lista-bebidas"></div>
-
-    <div class="form-box">
-      <label for="cliente-nome">Seu Nome *</label>
-      <input type="text" id="cliente-nome" placeholder="Ex.: Haroldo" maxlength="50" required>
-
-      <label for="cliente-endereco">Endereço ou Retirada</label>
-      <input type="text" id="cliente-endereco" placeholder="Rua, número e bairro (ou Retirar no balcão)" maxlength="100">
-
-      <label for="cliente-pagamento">Forma de Pagamento</label>
-      <select id="cliente-pagamento" onchange="atualizarPagamentoUI()">
-        <option value="PIX">PIX</option>
-        <option value="Débito">Débito</option>
-        <option value="Crédito">Crédito</option>
-        <option value="Dinheiro">Dinheiro</option>
-      </select>
-
-      <div id="box-pix" class="info-box">
-        <p><strong>Chave PIX (Celular):</strong></p>
-        <div class="pix-row">
-          <span class="pix-key" id="texto-chave-pix">41 99929 7349</span>
-          <button type="button" class="btn-copy" onclick="copiarPix()">Copiar chave</button>
-        </div>
-        <small>Envie o comprovante no WhatsApp para confirmação antes do preparo.</small>
-      </div>
-
-      <div id="box-troco" class="info-box">
-        <label for="cliente-troco">Precisa de troco para quanto? (Opcional)</label>
-        <input type="text" id="cliente-troco" placeholder="Ex.: R$ 50,00 ou não precisa" maxlength="40">
-      </div>
-
-      <label for="cliente-obs">Observações (sem cebola, etc.)</label>
-      <input type="text" id="cliente-obs" placeholder="Opcional" maxlength="100">
-    </div>
+  <div class="info-bar">
+    <span>🕒 Quinta a Sábado</span>
+    <span>📍 Rua Antenor Maximo Cordeiro, Antonina-PR</span>
+    <span>📷 @dedeburguers</span>
   </div>
 
-  <div class="footer-bar">
-    <div class="total-box">
-      <small id="resumo-itens">0 itens selecionados</small>
-      <strong id="valor-total">R$ 0,00</strong>
+  <main id="app"></main>
+
+  <div class="barra-pedido">
+    <div class="total-txt">
+      Total do pedido
+      <strong id="total">R$ 0,00</strong>
     </div>
-    <button class="btn-send" onclick="enviarWhatsApp()">Enviar Pedido 📲</button>
+    <button id="enviarZap" class="btn-zap" disabled>Enviar no WhatsApp</button>
   </div>
 
   <script>
-    const TELEFONE_LOJA = "5541999297349";
-    const CHAVE_PIX_EXIBICAO = "41 99929 7349";
-    const CHAVE_PIX_LIMPA = "41999297349";
-
-    const cardapio = [
-      { id: 1, cat: "artesanais", nome: "Dedé Burguer Artesanal", desc: "Pão brioche, hambúrguer artesanal 160g, cheddar, bacon e molho especial", preco: 28.00 },
-      { id: 2, cat: "artesanais", nome: "Dedé Duplo Smash", desc: "Dois smash burgers 100g, queijo prato duplo, cebola caramelizada", preco: 32.00 },
-      { id: 3, cat: "tradicionais", nome: "X-Salada Clássico", desc: "Hambúrguer, queijo, presunto, alface, tomate e maionese", preco: 16.00 },
-      { id: 4, cat: "tradicionais", nome: "X-Bacon", desc: "Hambúrguer, queijo, bacon crocante, alface e tomate", preco: 20.00 },
-      { id: 5, cat: "bebidas", nome: "Coca-Cola 2L", desc: "Garrafa 2 litros gelada", preco: 14.00 },
-      { id: 6, cat: "bebidas", nome: "Refrigerante Lata 350ml", desc: "Coca-Cola, Guaraná ou Fanta", preco: 6.00 }
+    const WHATSAPP_NUMERO = "5541999297349";
+    const CARDAPIO = [
+      {
+        categoria: "Lanches Tradicionais",
+        itens: [
+          { id: "x-salada", nome: "X Salada", preco: 14.00 },
+          { id: "x-burguer", nome: "X Burguer", preco: 12.00 },
+          { id: "x-bacon", nome: "X Bacon", preco: 18.00 },
+          { id: "x-frango", nome: "X Frango", preco: 18.00 },
+          { id: "x-egg", nome: "X Egg", preco: 16.00 }
+        ]
+      },
+      {
+        categoria: "Lanches Artesanais",
+        itens: [
+          { id: "dede-salada", nome: "Dedé Salada", preco: 18.00 },
+          { id: "dede-simples", nome: "Dedé Simples", preco: 15.00 },
+          { id: "hambur-bacon", nome: "HamburBacon", preco: 24.00 },
+          { id: "franburguer", nome: "Franburguer", preco: 24.00 },
+          { id: "dede-burguer", nome: "Dedé Burguer", preco: 30.00 },
+          { id: "dede-mexicano", nome: "Dedé Mexicano", preco: 35.00 },
+          { id: "frambur-bacon", nome: "FramburBacon", preco: 32.00 }
+        ]
+      },
+      {
+        categoria: "Bebidas",
+        itens: [
+          { id: "coca-2l", nome: "Coca cola 2l", preco: 18.00 },
+          { id: "cini-2l", nome: "Cini sabores 2l", preco: 9.00 },
+          { id: "refri-500-600", nome: "Refri 500/600ml", preco: 8.00 },
+          { id: "refri-lata", nome: "Refri lata", preco: 6.00 }
+        ]
+      }
     ];
 
     const carrinho = {};
+    const appEl = document.getElementById("app");
+    const totalEl = document.getElementById("total");
+    const btnZap = document.getElementById("enviarZap");
 
-    function formatarMoeda(valor) {
-      return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-    }
+    const fmt = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-    function atualizarPagamentoUI() {
-      const pag = document.getElementById("cliente-pagamento").value;
-      document.getElementById("box-pix").style.display = pag === "PIX" ? "block" : "none";
-      document.getElementById("box-troco").style.display = pag === "Dinheiro" ? "block" : "none";
-    }
+    function render() {
+      appEl.innerHTML = "";
+      for (const grupo of CARDAPIO) {
+        const h2 = document.createElement("h2");
+        h2.className = "categoria";
+        h2.textContent = grupo.categoria;
+        appEl.appendChild(h2);
 
-    function copiarPix() {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(CHAVE_PIX_LIMPA)
-          .then(() => alert("Chave PIX copiada: " + CHAVE_PIX_EXIBICAO))
-          .catch(() => alert("Chave PIX: " + CHAVE_PIX_EXIBICAO));
-      } else {
-        alert("Chave PIX: " + CHAVE_PIX_EXIBICAO);
+        for (const item of grupo.itens) {
+          const qtd = carrinho[item.id] || 0;
+          const row = document.createElement("div");
+          row.className = "item";
+          row.innerHTML = `
+            <div>
+              <div class="item-nome">${item.nome}</div>
+              <div class="item-preco">${fmt(item.preco)}</div>
+            </div>
+            <div class="controles">
+              <button type="button" onclick="alterarQtd('${item.id}', -1)">-</button>
+              <span class="qtd">${qtd}</span>
+              <button type="button" class="mais" onclick="alterarQtd('${item.id}', 1)">+</button>
+            </div>
+          `;
+          appEl.appendChild(row);
+        }
       }
+
+      const obsBox = document.createElement("div");
+      obsBox.className = "obs-box";
+      obsBox.innerHTML = `
+        <label for="obs">Observações do pedido (ex.: sem cebola, ponto da carne, troco)</label>
+        <input id="obs" type="text" placeholder="Digite aqui se tiver alguma observação..." />
+      `;
+      appEl.appendChild(obsBox);
+
+      atualizarTotal();
     }
 
-    function renderizarCardapio() {
-      ["artesanais", "tradicionais", "bebidas"].forEach(cat => {
-        const container = document.getElementById("lista-" + cat);
-        container.textContent = "";
-        cardapio.filter(i => i.cat === cat).forEach(item => {
-          const div = document.createElement("div");
-          div.className = "item";
-
-          const info = document.createElement("div");
-          info.className = "item-info";
-
-          const h3 = document.createElement("h3");
-          h3.textContent = item.nome;
-          const p = document.createElement("p");
-          p.textContent = item.desc;
-          const spanPrice = document.createElement("span");
-          spanPrice.className = "price";
-          spanPrice.textContent = formatarMoeda(item.preco);
-
-          info.append(h3, p, spanPrice);
-
-          const controls = document.createElement("div");
-          controls.className = "controls";
-
-          const btnMenos = document.createElement("button");
-          btnMenos.className = "btn-qty";
-          btnMenos.textContent = "-";
-          btnMenos.onclick = () => alterarQtd(item.id, -1);
-
-          const spanQtd = document.createElement("span");
-          spanQtd.className = "qty";
-          spanQtd.id = "qtd-" + item.id;
-          spanQtd.textContent = carrinho[item.id] || 0;
-
-          const btnMais = document.createElement("button");
-          btnMais.className = "btn-qty";
-          btnMais.textContent = "+";
-          btnMais.onclick = () => alterarQtd(item.id, 1);
-
-          controls.append(btnMenos, spanQtd, btnMais);
-          div.append(info, controls);
-          container.appendChild(div);
-        });
-      });
-    }
-
-    function alterarQtd(id, delta) {
+    window.alterarQtd = function (id, delta) {
       const atual = carrinho[id] || 0;
       const novo = Math.max(0, atual + delta);
       if (novo === 0) delete carrinho[id];
       else carrinho[id] = novo;
-      document.getElementById("qtd-" + id).textContent = novo;
-      atualizarResumo();
-    }
+      render();
+    };
 
-    function calcularTotais() {
-      let subtotal = 0;
-      let totalItens = 0;
-      let qtdArtesanais = 0;
-      let subtotalArtesanais = 0;
-
-      cardapio.forEach(item => {
-        const qtd = carrinho[item.id] || 0;
-        if (qtd > 0) {
-          totalItens += qtd;
-          subtotal += item.preco * qtd;
-          if (item.cat === "artesanais") {
-            qtdArtesanais += qtd;
-            subtotalArtesanais += item.preco * qtd;
+    function atualizarTotal() {
+      let soma = 0;
+      let temItem = false;
+      for (const grupo of CARDAPIO) {
+        for (const item of grupo.itens) {
+          const qtd = carrinho[item.id] || 0;
+          if (qtd > 0) {
+            soma += qtd * item.preco;
+            temItem = true;
           }
         }
-      });
-
-      let percDesconto = 0;
-      if (qtdArtesanais === 1) percDesconto = 0.10;
-      else if (qtdArtesanais === 2) percDesconto = 0.20;
-      else if (qtdArtesanais >= 3) percDesconto = 0.30;
-
-      const desconto = subtotalArtesanais * percDesconto;
-      const totalFinal = subtotal - desconto;
-      return { totalItens, subtotal, desconto, percDesconto, totalFinal };
+      }
+      totalEl.textContent = fmt(soma);
+      btnZap.disabled = !temItem;
     }
 
-    function atualizarResumo() {
-      const { totalItens, desconto, totalFinal } = calcularTotais();
-      document.getElementById("resumo-itens").textContent =
-        totalItens + (totalItens === 1 ? " item" : " itens") +
-        (desconto > 0 ? " (Promo aplicada!)" : "");
-      document.getElementById("valor-total").textContent = formatarMoeda(totalFinal);
-    }
-
-    function enviarWhatsApp() {
-      const { totalItens, desconto, percDesconto, totalFinal } = calcularTotais();
-      if (totalItens === 0) {
-        alert("Selecione pelo menos um item do cardápio.");
-        return;
-      }
-
-      const inputNome = document.getElementById("cliente-nome");
-      const nome = inputNome.value.trim();
-      if (!nome) {
-        alert("Por favor, digite o seu nome para enviar o pedido.");
-        inputNome.focus();
-        return;
-      }
-
-      const endereco = document.getElementById("cliente-endereco").value.trim() || "Não informado";
-      const pagamento = document.getElementById("cliente-pagamento").value;
-      const troco = document.getElementById("cliente-troco").value.trim();
-      const obs = document.getElementById("cliente-obs").value.trim();
-
-      let linhas = ["*NOVO PEDIDO - DEDÉ BURGERS*", ""];
-      cardapio.forEach(item => {
-        const qtd = carrinho[item.id] || 0;
-        if (qtd > 0) {
-          linhas.push(`• ${qtd}x ${item.nome} (${formatarMoeda(item.preco * qtd)})`);
+    btnZap.addEventListener("click", () => {
+      const linhas = [];
+      let total = 0;
+      for (const grupo of CARDAPIO) {
+        for (const item of grupo.itens) {
+          const qtd = carrinho[item.id] || 0;
+          if (qtd > 0) {
+            const sub = qtd * item.preco;
+            total += sub;
+            linhas.push(`• ${qtd}x ${item.nome} (${fmt(sub)})`);
+          }
         }
-      });
-
-      linhas.push("");
-      if (desconto > 0) {
-        linhas.push(`*Promo Artesanais (${percDesconto * 100}% OFF):* -${formatarMoeda(desconto)}`);
       }
-      linhas.push(`*Total estimado:* ${formatarMoeda(totalFinal)}`);
-      linhas.push(`*Cliente:* ${nome}`);
-      linhas.push(`*Entrega/Retirada:* ${endereco}`);
-      linhas.push(`*Pagamento:* ${pagamento}`);
-      if (pagamento === "PIX") {
-        linhas.push(`*Chave PIX:* ${CHAVE_PIX_EXIBICAO} (aguardando comprovante)`);
-      }
-      if (pagamento === "Dinheiro" && troco) {
-        linhas.push(`*Troco para:* ${troco}`);
-      }
-      if (obs) linhas.push(`*Obs:* ${obs}`);
-      linhas.push("", "_Pedido sujeito à conferência da loja e do pagamento._");
-
-      const texto = encodeURIComponent(linhas.join("\n"));
-      window.open(`https://wa.me/${TELEFONE_LOJA}?text=${texto}`, "_blank");
-    }
+      if (!linhas.length) return;
+      const obs = (document.getElementById("obs")?.value || "").trim();
+      let msg = `Olá *Dedé Burgers*! Gostaria de fazer o pedido:\n\n${linhas.join("\n")}\n\n*Total: ${fmt(total)}*`;
+      if (obs) msg += `\n*Obs:* ${obs}`;
+      const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank");
+    });
 
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
+      navigator.serviceWorker.register("sw.js").catch(() => {});
     }
 
-    atualizarPagamentoUI();
-    renderizarCardapio();
+    render();
   </script>
 </body>
 </html>
